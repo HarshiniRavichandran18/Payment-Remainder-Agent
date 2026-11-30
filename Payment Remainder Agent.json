@@ -1,0 +1,182 @@
+{
+  "name": "Payment Remainder Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        -16
+      ],
+      "id": "f3f7eab5-f64e-4d07-9448-582127206601",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1rjuZY2r3PJ1H3UgK-LNohsz4SCgN9y6t4SMuSBIsKEo",
+          "mode": "list",
+          "cachedResultName": "N8N Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rjuZY2r3PJ1H3UgK-LNohsz4SCgN9y6t4SMuSBIsKEo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rjuZY2r3PJ1H3UgK-LNohsz4SCgN9y6t4SMuSBIsKEo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "="
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Due date",
+              "displayName": "Due date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        -16
+      ],
+      "id": "945f5696-c087-42e7-b379-1d62a5d986e1",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Q4FO0RbgbvRcclR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Kolkata'\n});\n\nconst [day, month, year] = today.split('/');\nconst todayDate = `${year}-${month}-${day}`;\n\nconst payments = [\n  { name: \"Harshini\", email: \"harshini4069@gmail.com\", due: \"30-11-2026\" },\n  { name: \"Nene\", email: \"harshinikite29@gmail.com\", due: \"01-12-2026\" },\n  { name: \"Kite\", email: \"harishinik.r_25cs@kgkite.ac.in\", due: \"30-11-2026\" }\n];\n\nreturn payments.map(person => {\n  const [d, m, y] = person.due.split('-');\n  const dueDate = `${y}-${m}-${d}`;\n\n  return {\n    json: {\n      ...person,\n      today: todayDate,\n      reminderRequired: dueDate <= todayDate,\n      message: dueDate <= todayDate\n        ? `Hi ${person.name}, this is a reminder that your payment is due. Please complete your payment at your earliest convenience.`\n        : `Hi ${person.name}, your payment is due on ${person.due}. Please make sure to pay on time.`\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "8bbb4ce6-7908-4be2-a73e-d4e89605bf80",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Payment remainder",
+        "emailType": "text",
+        "message": "=Hii {{ $json.name }},\n\nYou fees remainder {{ $json.due }}.\n\nRegards,\nAccounts team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "89f3298d-83ef-4ade-93df-94a196556e64",
+      "name": "Send a message",
+      "webhookId": "24cf6cc9-67e8-4d8f-8ea1-9b16880eefae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XxDFfC5dXBrlyTPj",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ed23971-43cf-4595-b1d4-3ed58119a53d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3c2f3b062fa196aad03ba3f23c79095ffdd71d6766fefd6c5ef309d3f3eba1f2"
+  },
+  "nodeGroups": [],
+  "id": "qWnHpnCHSep3RacB",
+  "tags": []
+}
